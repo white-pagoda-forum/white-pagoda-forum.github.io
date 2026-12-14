@@ -1,6 +1,9 @@
 /*
  * 论坛内容文件：修改帖子文字、昵称、点赞数、评论和配图时，只编辑这个文件。
  * image 使用相对于 index.html 的路径；没有配图时写 null。
+ * id 就是帖子编号：第 1 帖最早、在信息流最下面，数字越大越晚、位置越靠上；
+ * 数组按编号从小到大写，末尾 .reverse() 后显示。handle 自动等于 @ + author。
+ * 已上传的配图以 .svg 文件发布（内嵌原图）；待补图先指向 images/placeholder.svg。
  */
 window.FORUM_DATA = {
   title: "白塔论坛",
@@ -234,7 +237,7 @@ window.FORUM_DATA = {
       handle: "@musicode",
       time: "刚刚",
       body: "白塔还能跳级啊？刚去管理部那边交付，旁边有个没见过的人和管理员聊，听见他说“我还得从C级开始吗？”管理员说“等审批下来才能给你S级权限，这两天你先刷suk的权限卡”",
-      image: "images/placeholder.svg",
+      image: "images/post19.svg",
       likes: 16,
       comments: [
         { author: "egg", text: "蹲" },
@@ -305,10 +308,22 @@ window.FORUM_DATA = {
       handle: "@sugarplum",
       time: "刚刚",
       body: "我去 真不知道说啥了",
-      image: "images/placeholder.svg",
+      image: "images/post24.svg",
       likes: 0,
       comments: [
         { author: "tomoto", text: "咋了" }
+      ]
+    },
+    {
+      id: 25,
+      author: "akkkk",
+      handle: "@akkkk",
+      time: "刚刚",
+      body: "有感觉吗？好像发生了一些事。",
+      image: null,
+      likes: 16,
+      comments: [
+        { author: "ssssss", text: "懂之" }
       ]
     }
    ].reverse()
