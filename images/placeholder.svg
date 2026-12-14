@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#eef3f7"/>
+  <rect x="40" y="40" width="1120" height="720" rx="36" fill="none" stroke="#becdd8" stroke-width="4"/>
+  <text x="600" y="385" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="72" fill="#5a6e80">待补图</text>
+  <text x="600" y="465" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="36" fill="#8294a3">图片稍后补上</text>
+</svg>

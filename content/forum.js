@@ -126,7 +126,7 @@ window.FORUM_DATA = {
       handle: "@blurry",
       time: "刚刚",
       body: "刷到一张纯妹的偷拍视角，好伤心，我妹妹猪怎么变成男的了😭",
-      image: "images/post10.jpeg",
+      image: "images/placeholder.svg",
       likes: 19,
       comments: []
     },
@@ -136,7 +136,7 @@ window.FORUM_DATA = {
       handle: "@bcbc",
       time: "刚刚",
       body: "放生一张纯妹在隔壁授勋的直拍",
-      image: "images/post11.jpeg",
+      image: "images/placeholder.svg",
       likes: 22,
       comments: []
     },
@@ -234,7 +234,7 @@ window.FORUM_DATA = {
       handle: "@musicode",
       time: "刚刚",
       body: "白塔还能跳级啊？刚去管理部那边交付，旁边有个没见过的人和管理员聊，听见他说“我还得从C级开始吗？”管理员说“等审批下来才能给你S级权限，这两天你先刷suk的权限卡”",
-      image: "images/post19.jpeg",
+      image: "images/placeholder.svg",
       likes: 16,
       comments: [
         { author: "egg", text: "蹲" },
@@ -297,6 +297,18 @@ window.FORUM_DATA = {
         { author: "dearjune", text: "可以，右上角按等级筛选能出来的就是能接的，系统不会主动推送低等级的" },
         { author: "soft", text: "可以往下划划找点没那么难的，别抢低级的了，本来低级能拿积分的地方就少" },
         { author: "sugarplum", text: "T T…我知道的" }
+      ]
+    },
+    {
+      id: 24,
+      author: "sugarplum",
+      handle: "@sugarplum",
+      time: "刚刚",
+      body: "我去 真不知道说啥了",
+      image: "images/placeholder.svg",
+      likes: 0,
+      comments: [
+        { author: "tomoto", text: "咋了" }
       ]
     }
    ].reverse()
