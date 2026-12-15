@@ -78,7 +78,7 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:22px 12p
       const deleted = !!post.deletedAfterOpen;
       const canOpen = !deleted;
       return `<article class="post ${deleted?'is-deleted':''}" style="--delay:${Math.min((data.posts.length-1-index)*60,600)}ms" data-post-id="${post.id}">
-        <div class="post-head"><div class="avatar ${avatarClass(index)}">${avatarText(post.author)}</div><div class="author-block"><div class="author">${escapeHTML(post.author)}</div><div class="handle">${escapeHTML('@'+post.author)} · ${escapeHTML(post.time || '')}</div></div><div class="more">···</div></div>
+        <div class="post-head"><div class="avatar ${avatarClass(index)}">${avatarText(post.author)}</div><div class="author-block"><div class="author">${escapeHTML(post.author)}</div><div class="handle">${escapeHTML('@'+post.author)}</div></div><div class="more">···</div></div>
         ${deleted ? `<div class="deleted-label">该帖文已删除</div>` : `<div class="post-body">${escapeHTML(post.body)}</div>${post.image?`<img class="post-image" src="${escapeHTML(post.image)}" alt="帖子配图">`:''}`}
         <div class="post-actions"><button class="action" disabled><span class="ico">♡</span><span>${Number(post.likes)||0} 赞</span></button><button class="action comment-trigger" data-open="${post.id}" ${canOpen?'':'disabled'}><span class="ico">▢</span><span>评论 ${post.comments.length}</span></button><button class="action" disabled><span class="ico">↗</span><span>分享</span></button></div>
       </article>`;
@@ -104,7 +104,7 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:22px 12p
     }
     const isDeletedDetail = !!post.deleteOnOpen;
     detailContent.innerHTML = `<div class="detail-post">
-      <div class="post-head"><div class="avatar">${avatarText(post.author)}</div><div class="author-block"><div class="author">${escapeHTML(post.author)}</div><div class="handle">${escapeHTML('@'+post.author)} · ${escapeHTML(post.time || '')}</div></div></div>
+      <div class="post-head"><div class="avatar">${avatarText(post.author)}</div><div class="author-block"><div class="author">${escapeHTML(post.author)}</div><div class="handle">${escapeHTML('@'+post.author)}</div></div></div>
       ${isDeletedDetail ? `<div class="deleted-in-detail">该帖子文删除</div>` : `<div class="post-body">${escapeHTML(post.body)}</div>${post.image?`<img class="post-image" src="${escapeHTML(post.image)}" alt="帖子配图">`:''}`}
       <div class="post-actions"><span>♡ ${Number(post.likes)||0} 赞</span><span>评论 ${post.comments.length}</span></div>
     </div><div class="reply-title">评论</div>${post.comments.map((comment,index)=>{const item=typeof comment==='string'?{author:`用户 ${index+1}`,text:comment}:comment;return `<div class="reply"><div class="reply-author">${escapeHTML(item.author || `用户 ${index+1}`)}</div><div class="reply-text">${escapeHTML(item.text ?? item.body ?? '')}</div></div>`;}).join('')}`;
