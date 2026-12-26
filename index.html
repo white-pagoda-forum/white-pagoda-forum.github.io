@@ -27,6 +27,22 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:22px 12p
 .bottomnav{height:55px;flex:none;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;background:#fff;padding-bottom:env(safe-area-inset-bottom)}.navitem{border:0;background:none;cursor:pointer;color:#82909e;font-size:19px;display:grid;place-items:center;gap:2px;min-width:52px}.navitem span{font-size:9px}.navitem.active{color:var(--blue)}
 .detail{position:absolute;inset:90px 0 55px;background:#fff;z-index:5;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}.detail.open{transform:translateX(0)}.detail-head{height:52px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:12px}.back{border:0;background:none;font-size:22px;color:var(--ink);padding:5px 9px 5px 0;cursor:pointer}.detail-head strong{font-size:16px}.detail-scroll{overflow-y:auto;flex:1;padding:17px}.detail-post{padding-bottom:17px;border-bottom:1px solid var(--line)}.detail-post .post-body{font-size:16px;margin-top:15px}.deleted-in-detail{background:#f5f7f9;color:#7b8793;border-radius:10px;padding:17px 14px;font-size:14px;font-weight:600;margin:14px 0 4px}.reply-title{font-size:13px;font-weight:750;margin:18px 0 5px}.reply{display:block;padding:13px 0;border-bottom:1px solid #f0f2f4}.reply-author{font-size:13px;font-weight:750;color:#263442;margin-bottom:5px}.reply-text{font-size:13px;line-height:1.65;color:#344252}.detail-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:11px;color:#9aa4ae;text-align:center}
 .toast{position:absolute;left:50%;bottom:70px;transform:translate(-50%,12px);background:#263442;color:white;padding:9px 14px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:8;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.fab{position:absolute;right:18px;bottom:72px;z-index:6;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:15px;font-weight:750;padding:13px 20px;box-shadow:0 10px 26px #1d9bf055;cursor:pointer}
+.fab:active{transform:scale(.96)}
+.composer{position:absolute;inset:auto 0 0 0;z-index:9;background:#fff;border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -18px 50px #1c31452e;padding:18px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.composer.open{transform:translateY(0)}
+.composer h2{font-size:16px;margin:0 0 4px}.composer p{font-size:12px;color:var(--muted);margin:0 0 14px}
+.composer label{display:block;font-size:12px;font-weight:700;color:#536273;margin:12px 0 6px}
+.composer input,.composer textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;outline:none;background:var(--soft)}
+.composer textarea{min-height:110px;resize:vertical;line-height:1.6}
+.composer input:focus,.composer textarea:focus{border-color:var(--blue);background:#fff}
+.composer-actions{display:flex;gap:10px;margin-top:16px}
+.composer-actions button{flex:1;border:0;border-radius:999px;padding:12px;font-size:15px;font-weight:750;cursor:pointer}
+.cancel-post{background:var(--soft);color:#536273}.submit-post{background:var(--blue);color:#fff}
+.local-tag{font-size:10px;color:#1688ce;background:#e8f5fd;border-radius:999px;padding:2px 7px;margin-left:7px;vertical-align:2px;font-weight:700}
+.like-heart.liked{color:#f91880}
+.delete-local{border:0;background:none;color:#b0bcc7;font-size:12px;cursor:pointer;padding:7px 3px}
 @media(max-width:480px){body{padding:0;background:#fff}.phone{width:100%;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}.detail{inset:90px 0 55px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -52,6 +68,20 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:22px 12p
     <div class="detail-scroll" id="detailContent"></div>
     <div class="detail-foot">白塔论坛 · 评论区</div>
   </section>
+
+  <button class="fab" id="composeButton" aria-label="发帖">✎ 发帖</button>
+  <section class="composer" id="composer" aria-hidden="true">
+    <h2>发帖</h2>
+    <p>只显示在这台设备上，其他人看不到。</p>
+    <label for="nicknameInput">昵称</label>
+    <input id="nicknameInput" maxlength="24" placeholder="给自己起个昵称" autocomplete="off">
+    <label for="bodyInput">内容</label>
+    <textarea id="bodyInput" maxlength="1000" placeholder="想说点什么？"></textarea>
+    <div class="composer-actions">
+      <button class="cancel-post" id="cancelPost">取消</button>
+      <button class="submit-post" id="submitPost">发布</button>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status"></div>
 </div>
 <script src="content/forum.js"></script>
@@ -71,18 +101,37 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:22px 12p
   const avatarClass = index => index % 3 === 1 ? 'alt' : index % 3 === 2 ? 'third' : '';
   const avatarText = name => escapeHTML((name || '?').trim().slice(0,1).toUpperCase());
 
+
+  const LOCAL_KEY='white-pagoda-local-posts-v1';
+  const NICK_KEY='white-pagoda-local-nickname';
+  const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LOCAL_KEY))||[]}catch{return[]}};
+  const saveLocal=posts=>{try{localStorage.setItem(LOCAL_KEY,JSON.stringify(posts))}catch{}};
+  let localPosts=loadLocal();
+  const showToast=text=>{toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)};
+  function scheduleLike(post){
+    const wait=post.createdAt+7000-Date.now();
+    if(post.likes>0)return;
+    setTimeout(()=>{
+      const target=localPosts.find(item=>item.id===post.id);
+      if(!target||target.likes>0)return;
+      target.likes=1;saveLocal(localPosts);renderFeed();showToast('♥ 有人给你点赞了');
+    },Math.max(wait,0));
+  }
+  localPosts.forEach(scheduleLike);
   let firstRender = true;
   function renderFeed(){
     const keepScrollTop = feed.scrollTop;
-    feed.innerHTML = data.posts.map((post,index) => {
+    const allPosts=[...localPosts,...data.posts];
+    feed.innerHTML = allPosts.map((post,index) => {
       const deleted = !!post.deletedAfterOpen;
-      const canOpen = !deleted;
-      return `<article class="post ${deleted?'is-deleted':''}" style="--delay:${Math.min((data.posts.length-1-index)*60,600)}ms" data-post-id="${post.id}">
-        <div class="post-head"><div class="avatar ${avatarClass(index)}">${avatarText(post.author)}</div><div class="author-block"><div class="author">${escapeHTML(post.author)}</div><div class="handle">${escapeHTML('@'+post.author)}</div></div><div class="more">···</div></div>
+      const canOpen = !deleted && !post.local;
+      return `<article class="post ${deleted?'is-deleted':''}" style="--delay:${Math.min((allPosts.length-1-index)*60,600)}ms" data-post-id="${post.id}">
+        <div class="post-head"><div class="avatar ${avatarClass(index)}">${avatarText(post.author)}</div><div class="author-block"><div class="author">${escapeHTML(post.author)}</div><div class="handle">${escapeHTML('@'+post.author)}</div></div><div class="more" ${post.local?`data-delete="${post.id}" title="删除这条本地帖子" style="cursor:pointer"`:''}>···</div></div>
         ${deleted ? `<div class="deleted-label">该帖文已删除</div>` : `<div class="post-body">${escapeHTML(post.body)}</div>${post.image?`<img class="post-image" src="${escapeHTML(post.image)}" alt="帖子配图">`:''}`}
-        <div class="post-actions"><button class="action" disabled><span class="ico">♡</span><span>${Number(post.likes)||0} 赞</span></button><button class="action comment-trigger" data-open="${post.id}" ${canOpen?'':'disabled'}><span class="ico">▢</span><span>评论 ${post.comments.length}</span></button><button class="action" disabled><span class="ico">↗</span><span>分享</span></button></div>
+        <div class="post-actions"><button class="action" disabled><span class="ico like-heart ${post.local&&post.likes>0?'liked':''}">${post.local&&post.likes>0?'♥':'♡'}</span><span>${Number(post.likes)||0} 赞</span></button><button class="action comment-trigger" data-open="${post.id}" ${canOpen?'':'disabled'}><span class="ico">▢</span><span>评论 ${post.comments.length}</span></button><button class="action" disabled><span class="ico">↗</span><span>分享</span></button></div>
       </article>`;
     }).join('');
+    feed.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => { localPosts=localPosts.filter(item=>item.id!==button.dataset.delete); saveLocal(localPosts); renderFeed(); }));
     feed.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => openPost(Number(button.dataset.open))));
     if(firstRender){
       // 打开论坛默认先看到第 1 帖（最早、在最下面），向上滑依次看更新的帖子。
@@ -126,6 +175,27 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:22px 12p
     feed.scrollTo({ top: 0, behavior: 'smooth' });
   });
   document.addEventListener('keydown', event => { if(event.key === 'Escape' && detail.classList.contains('open')) closePost(); });
+
+  const composer=document.getElementById('composer');
+  const nicknameInput=document.getElementById('nicknameInput');
+  const bodyInput=document.getElementById('bodyInput');
+  try{nicknameInput.value=localStorage.getItem(NICK_KEY)||''}catch{}
+  const openComposer=()=>{composer.classList.add('open');composer.setAttribute('aria-hidden','false');setTimeout(()=> (nicknameInput.value?bodyInput:nicknameInput).focus(),300)};
+  const closeComposer=()=>{composer.classList.remove('open');composer.setAttribute('aria-hidden','true')};
+  document.getElementById('composeButton').addEventListener('click',openComposer);
+  document.getElementById('cancelPost').addEventListener('click',closeComposer);
+  document.getElementById('submitPost').addEventListener('click',()=>{
+    const author=nicknameInput.value.trim();
+    const body=bodyInput.value.trim();
+    if(!author){showToast('先起个昵称吧');nicknameInput.focus();return}
+    if(!body){showToast('写点内容再发布吧');bodyInput.focus();return}
+    try{localStorage.setItem(NICK_KEY,author)}catch{}
+    const post={id:'local-'+Date.now(),author,body,likes:0,comments:[],local:true,createdAt:Date.now()};
+    localPosts=[post,...localPosts];saveLocal(localPosts);
+    bodyInput.value='';closeComposer();renderFeed();
+    feed.scrollTo({top:0,behavior:'smooth'});
+    scheduleLike(post);
+  });
   renderFeed();
 })();
 </script>
